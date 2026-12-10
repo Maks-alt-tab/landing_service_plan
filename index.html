@@ -1,15 +1,52 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>NiibuCustoms — автосервис на Фронтовых Бригад, 15/11, Екатеринбург</title>
-    <meta name="description" content="NiibuCustoms, Екатеринбург: ремонт подвески и выхлопа, кузовной ремонт после ДТП, покраска и полировка, тюнинг, шиномонтаж и развал-схождение. Ежедневно 08:00–23:00, +7 992 098-02-58." />
-    <meta name="theme-color" content="#0B0908" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F08A24'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='14' font-weight='bold' text-anchor='middle' fill='%23140D08'%3EN%3C/text%3E%3C/svg%3E" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#0E0E10">
+
+  <!-- Заголовок и описание подставляются из активного пресета (config.js).
+       Значения ниже — статический фолбэк для краулеров без JS. -->
+  <title>NiibuCustoms — автосервис японских авто в Екатеринбурге</title>
+  <meta name="description" content="Ремонт и обслуживание японских автомобилей на Эльмаше: диагностика перед покупкой, ходовая, выхлоп, антикор, ТО. Рейтинг 5,0 на 2ГИС — 38 отзывов. Запись онлайн.">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NiibuCustoms — автосервис японских авто в Екатеринбурге">
+  <meta property="og:description" content="Ремонт и обслуживание японских автомобилей. Рейтинг 5,0 на 2ГИС по 38 отзывам. Запись онлайн.">
+  <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="robots" content="index, follow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Весь интерфейс собирается из data/presets/*.js через config.js -->
+  <div id="app" aria-live="off"></div>
+
+  <noscript>
+    <div style="padding:32px;font-family:system-ui,sans-serif;color:#f5f5f7;background:#0e0e10">
+      <h1>NiibuCustoms — автосервис японских авто в Екатеринбурге</h1>
+      <p>Для записи через сайт включите JavaScript или позвоните нам:
+         <a href="tel:+79920980258" style="color:#f5a623">+7 (992) 098-02-58</a>.</p>
+      <p>Адрес: ул. Фронтовых Бригад, 15/11, 1 этаж. Ежедневно 08:00–23:00.</p>
+      <p><a href="https://2gis.ru/ekaterinburg/firm/70000001089555836/tab/reviews" style="color:#f5a623">
+         Отзывы на 2ГИС</a></p>
+    </div>
+  </noscript>
+
+  <!-- 1. Общие дефолты для всех сервисов -->
+  <script src="data/defaults.js"></script>
+
+  <!-- 2. Пресеты автосервисов. Подключите сюда файл каждого сервиса. -->
+  <script src="data/presets/niibu-customs.js"></script>
+
+  <!-- 3. Выбор активного пресета + слияние с дефолтами -->
+  <script src="config.js"></script>
+
+  <!-- 4. Рендер и логика формы -->
+  <script src="app.js"></script>
+</body>
 </html>
