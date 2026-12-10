@@ -241,6 +241,217 @@
       '</section>';
   }
 
+  /* ---------------------------- Отзывы ---------------------------- */
+  function plural(n, one, few, many) {
+    n = Math.abs(n) % 100;
+    var n1 = n % 10;
+    if (n > 10 && n < 20) return many;
+    if (n1 > 1 && n1 < 5) return few;
+    if (n1 === 1) return one;
+    return many;
+  }
+
+  function fmtDate(iso) {
+    var p = String(iso || '').split('-');
+    if (p.length < 3) return String(iso || '');
+    return (+p[2]) + ' ' + (MONTHS[+p[1] - 1] || '') + ' ' + p[0];
+  }
+
+  function starsHTML(value, size) {
+    var s = size || 15;
+    var full = Math.round(Number(value) || 0);
+    var out = '';
+    for (var i = 1; i <= 5; i++) {
+      out += '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" class="star' + (i <= full ? ' is-on' : '') + '" aria-hidden="true">' +
+        '<path d="M12 2.8l2.84 5.76 6.36.93-4.6 4.48 1.09 6.33L12 17.31l-5.69 2.99 1.09-6.33-4.6-4.48 6.36-.93z" fill="currentColor"/>' +
+        '</svg>';
+    }
+    return '<span class="stars" role="img" aria-label="Оценка ' + esc(value) + ' из 5">' + out + '</span>';
+  }
+
+  function initials(name) {
+    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    return (parts[0].charAt(0) + (parts[1] ? parts[1].charAt(0) : '')).toUpperCase();
+  }
+
+  function reviewsHTML() {
+    var rv = CFG.reviews || {};
+    var items = rv.items || [];
+    if (!rv.enabled || (!items.length && !rv.allUrl)) return '';
+
+    var rating = Number(rv.rating || 0);
+    var ratingTxt = rating ? rating.toFixed(1).replace('.', ',') : '—';
+    var src = rv.provider || '2ГИС';
+
+    var dist = rv.distribution || [];
+    var distMax = dist.reduce(function (m, d) { return Math.max(m, Number(d.count) || 0); }, 0);
+    var bars = dist.map(function (d) {
+      var c = Number(d.count) || 0;
+      var w = distMax ? Math.round((c / distMax) * 100) : 0;
+      return '<div class="bar-row">' +
+        '<span class="bar-row__label">' + esc(d.stars) + '</span>' +
+        '<span class="bar-row__track"><span class="bar-row__fill" style="width:' + (c ? Math.max(w, 4) : 0) + '%"></span></span>' +
+        '<span class="bar-row__count">' + c + '</span></div>';
+    }).join('');
+
+    var meta = [];
+    if (rv.reviewsCount) meta.push(rv.reviewsCount + ' отзыв' + plural(rv.reviewsCount, '', 'а', 'ов'));
+    if (rv.ratingsCount) meta.push(rv.ratingsCount + ' оцен' + plural(rv.ratingsCount, 'ка', 'ки', 'ок'));
+
+    var cards = items.map(function (it, i) {
+      var long = String(it.text || '').length > 300;
+      var id = 'rev-' + i;
+      return '<article class="review reveal">' +
+        '<header class="review__head">' +
+          '<span class="review__avatar" aria-hidden="true">' + esc(initials(it.name)) + '</span>' +
+          '<span class="review__who"><b>' + esc(it.name) + '</b>' +
+            '<span class="review__date">' + esc(fmtDate(it.date)) + '</span></span>' +
+          starsHTML(it.rating || rating || 5) +
+        '</header>' +
+        '<div class="review__text' + (long ? ' is-clamped' : '') + '" id="' + id + '">' + esc(it.text) + '</div>' +
+        (long ? '<button class="review__more" type="button" data-review="' + id + '" aria-controls="' + id + '">Читать полностью</button>' : '') +
+        '<footer class="review__foot">' +
+          '<a class="review__link" href="' + esc(it.url || rv.allUrl) + '" target="_blank" rel="noopener nofollow">' +
+            'Отзыв на ' + esc(it.provider || src) + icon('arrow', 14) +
+          '</a>' +
+        '</footer>' +
+      '</article>';
+    }).join('');
+
+    return '' +
+      '<section class="section reviews" id="reviews">' +
+        '<div class="container">' +
+          '<div class="section__head">' +
+            '<h2 class="section__title">' + esc(rv.title || 'Отзывы клиентов') + '</h2>' +
+            (rv.subtitle ? '<p class="section__sub">' + esc(rv.subtitle) + '</p>' : '') +
+          '</div>' +
+          '<div class="reviews__layout">' +
+            '<aside class="rating-card reveal">' +
+              '<div class="rating-card__score">' + ratingTxt + '</div>' +
+              starsHTML(rating, 18) +
+              (meta.length ? '<p class="rating-card__meta">' + esc(meta.join(' · ')) + '</p>' : '') +
+              (bars ? '<div class="rating-card__bars">' + bars + '</div>' : '') +
+              (rv.allUrl
+                ? '<a class="btn btn--primary btn--block" href="' + esc(rv.allUrl) + '" target="_blank" rel="noopener">Все отзывы на ' + esc(src) + '</a>'
+                : '') +
+              (rv.photosUrl
+                ? '<a class="btn btn--ghost btn--block" href="' + esc(rv.photosUrl) + '" target="_blank" rel="noopener">Фотографии работ</a>'
+                : '') +
+              '<p class="rating-card__src">' + esc(src) + ' — карточка организации с подтверждёнными данными</p>' +
+            '</aside>' +
+            (cards ? '<div class="reviews__grid">' + cards + '</div>' : '') +
+          '</div>' +
+        '</div>' +
+      '</section>';
+  }
+
+  /* ---------------------------- Карта и контакты ---------------------------- */
+  function contactsHTML() {
+    var c = CFG.contacts || {};
+    if (!c.enabled) return '';
+    var b = CFG.brand || {};
+
+    var where = [b.city, b.district].filter(Boolean).join(' · ');
+
+    var links = (c.links || []).map(function (l) {
+      return '<a class="btn btn--ghost btn--sm" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>';
+    }).join('');
+
+    return '' +
+      '<section class="section contacts" id="contacts">' +
+        '<div class="container">' +
+          '<div class="section__head">' +
+            '<h2 class="section__title">' + esc(c.title || 'Как нас найти') + '</h2>' +
+            (c.subtitle ? '<p class="section__sub">' + esc(c.subtitle) + '</p>' : '') +
+          '</div>' +
+          '<div class="contacts__grid">' +
+            '<div class="contacts__map reveal">' +
+              (c.mapEmbed
+                ? '<iframe src="' + esc(c.mapEmbed) + '" loading="lazy" title="Карта: ' + esc(b.name || '') + '" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>'
+                : '<div class="contacts__stub">Укажите mapEmbed в пресете, чтобы показать карту</div>') +
+            '</div>' +
+            '<div class="contacts__panel reveal">' +
+              '<div class="info-list">' +
+                '<div class="info-item"><span class="info-item__icon">' + icon('pin', 18) + '</span>' +
+                  '<div><b>Адрес</b>' +
+                    '<a href="' + esc(b.mapLink || '#') + '" target="_blank" rel="noopener">' + esc(b.address) + '</a>' +
+                    (where ? '<span class="info-item__note">' + esc(where) + '</span>' : '') +
+                  '</div></div>' +
+                '<div class="info-item"><span class="info-item__icon">' + icon('phone', 18) + '</span>' +
+                  '<div><b>Телефон</b><a href="tel:' + esc(b.phoneLink) + '">' + esc(b.phone) + '</a></div></div>' +
+                '<div class="info-item"><span class="info-item__icon">' + icon('clock', 18) + '</span>' +
+                  '<div><b>Часы работы</b><span>' + esc(b.hours) + '</span></div></div>' +
+              '</div>' +
+              (links ? '<div class="contacts__links">' + links + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
+  }
+
+  /* ---------------------------- Разметка schema.org ---------------------------- */
+  function injectSchema() {
+    var b = CFG.brand || {};
+    var rv = CFG.reviews || {};
+    var data = {
+      '@context': 'https://schema.org',
+      '@type': 'AutoRepair',
+      name: b.name,
+      telephone: b.phoneLink || undefined,
+      priceRange: '₽₽',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: b.address || undefined,
+        addressLocality: b.city || undefined,
+        addressCountry: 'RU'
+      }
+    };
+    if (b.hoursSchema) data.openingHours = b.hoursSchema;
+    if (b.mapLink) data.hasMap = b.mapLink;
+    if (rv.enabled && rv.rating && (rv.ratingsCount || rv.reviewsCount)) {
+      data.aggregateRating = {
+        '@type': 'AggregateRating',
+        ratingValue: rv.rating,
+        reviewCount: rv.ratingsCount || rv.reviewsCount,
+        bestRating: 5,
+        worstRating: 1
+      };
+    }
+    if (rv.enabled && (rv.items || []).length) {
+      data.review = rv.items.slice(0, 8).map(function (it) {
+        return {
+          '@type': 'Review',
+          author: { '@type': 'Person', name: it.name },
+          datePublished: it.date,
+          reviewRating: { '@type': 'Rating', ratingValue: it.rating, bestRating: 5, worstRating: 1 },
+          reviewBody: it.text
+        };
+      });
+    }
+    var s = document.createElement('script');
+    s.type = 'application/ld+json';
+    s.textContent = JSON.stringify(data);
+    document.head.appendChild(s);
+  }
+
+  function initReviews() {
+    $$('.review__more').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = document.getElementById(btn.getAttribute('data-review'));
+        if (!t) return;
+        var clamped = t.classList.toggle('is-clamped');
+        btn.textContent = clamped ? 'Читать полностью' : 'Свернуть';
+        btn.setAttribute('aria-expanded', clamped ? 'false' : 'true');
+      });
+    });
+
+    // Лёгкая задержка появления карточек — по очереди
+    $$('.reviews__grid .review').forEach(function (el, i) {
+      el.style.transitionDelay = Math.min(i * 55, 280) + 'ms';
+    });
+  }
+
   function bookingSectionHTML() {
     var bk = CFG.booking;
     var b = CFG.brand;
@@ -272,7 +483,7 @@
     var f = CFG.footer || {};
 
     return '' +
-      '<footer class="site-footer" id="contacts">' +
+      '<footer class="site-footer" id="site-footer">' +
         '<div class="container">' +
           '<div class="footer__grid">' +
             '<div>' +
@@ -713,6 +924,7 @@
   }
 
   function initUI() {
+    initReviews();
     var header = $('#siteHeader');
     var toggle = $('#menuToggle');
     var menu = $('#mobileMenu');
@@ -777,6 +989,7 @@
   /* ---------------------------- Старт ---------------------------- */
   applyTheme();
   applyMeta();
+  injectSchema();
 
   root.innerHTML =
     headerHTML() +
@@ -784,7 +997,9 @@
       heroHTML() +
       servicesHTML() +
       advantagesHTML() +
+      reviewsHTML() +
       bookingSectionHTML() +
+      contactsHTML() +
     '</main>' +
     footerHTML() +
     mobileBarHTML();
