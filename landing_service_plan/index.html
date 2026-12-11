@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#0E0E10">
+
+  <!-- Заголовок и описание подставляются из активного пресета (config.js).
+       Значения ниже — статический фолбэк для краулеров без JS. -->
+  <title>NiibuCustoms — автосервис японских авто в Екатеринбурге</title>
+  <meta name="description" content="Ремонт и обслуживание японских автомобилей на Эльмаше: диагностика перед покупкой, ходовая, выхлоп, антикор, ТО. Рейтинг 5,0 на 2ГИС — 38 отзывов. Запись онлайн.">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NiibuCustoms — автосервис японских авто в Екатеринбурге">
+  <meta property="og:description" content="Ремонт и обслуживание японских автомобилей. Рейтинг 5,0 на 2ГИС по 38 отзывам. Запись онлайн.">
+  <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="robots" content="index, follow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Весь интерфейс собирается из data/presets/*.js через config.js -->
+  <div id="app" aria-live="off"></div>
+
+  <noscript>
+    <div style="padding:32px;font-family:system-ui,sans-serif;color:#f5f5f7;background:#0e0e10">
+      <h1>NiibuCustoms — автосервис японских авто в Екатеринбурге</h1>
+      <p>Для записи через сайт включите JavaScript или позвоните нам:
+         <a href="tel:+79920980258" style="color:#f5a623">+7 (992) 098-02-58</a>.</p>
+      <p>Адрес: ул. Фронтовых Бригад, 15/11, 1 этаж. Ежедневно 08:00–23:00.</p>
+      <p><a href="https://2gis.ru/ekaterinburg/firm/70000001089555836/tab/reviews" style="color:#f5a623">
+         Отзывы на 2ГИС</a></p>
+    </div>
+  </noscript>
+
+  <!-- 1. Общие дефолты для всех сервисов -->
+  <script src="data/defaults.js"></script>
+
+  <!-- 2. Пресеты автосервисов. Подключите сюда файл каждого сервиса. -->
+  <script src="data/presets/niibu-customs.js"></script>
+
+  <!-- 3. Выбор активного пресета + слияние с дефолтами -->
+  <script src="config.js"></script>
+
+  <!-- 4. Рендер и логика формы -->
+  <script src="app.js"></script>
+</body>
+</html>
