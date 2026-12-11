@@ -749,7 +749,7 @@
 
   /* ---------------------------- Отправка ---------------------------- */
   function submitRequest(payload) {
-    var endpoint = (CFG.booking.endpoint || '').trim();
+    var endpoint = (CFG.booking.endpoint || '/api/lead').trim();
 
     if (!endpoint) {
       // Демо-режим: заявка не уходит на сервер, а сохраняется в браузере.
