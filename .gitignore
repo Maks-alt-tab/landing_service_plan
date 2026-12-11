@@ -3,3 +3,5 @@ dist
 data
 .env
 shots
+data/leads.jsonl
+data/*.db
