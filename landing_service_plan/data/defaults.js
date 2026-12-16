@@ -33,8 +33,8 @@ window.SITE_DEFAULTS = {
 
   /* ---------- Тема (подставляется в CSS-переменные) ---------- */
   theme: {
-    accent: "#F5A623",
-    accent2: "#FF7A18",
+    accent: "#FF4B3F",
+    accent2: "#C41E24",
     bg: "#0E0E10",
     surface: "#17171A",
     text: "#F5F5F7",

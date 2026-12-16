@@ -87,15 +87,15 @@
     }
     var tc = $('meta[name="theme-color"]'); if (tc && seo.themeColor) tc.setAttribute('content', seo.themeColor);
 
-    var fav = seo.favicon || ('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    var fav = seo.favicon || 'logo.png' || ('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-      '<rect width="64" height="64" rx="16" fill="' + (CFG.theme.accent || '#F5A623') + '"/>' +
+      '<rect width="64" height="64" rx="16" fill="' + (CFG.theme.accent || '#FF4B3F') + '"/>' +
       '<text x="32" y="41" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" ' +
       'text-anchor="middle" fill="#14100a">' + esc(CFG.brand.logoText || 'А') + '</text></svg>')
     );
     var link = document.createElement('link');
     link.rel = 'icon';
-    link.type = 'image/svg+xml';
+    link.type = /\.png$/i.test(fav) ? 'image/png' : 'image/svg+xml';
     link.href = fav;
     document.head.appendChild(link);
   }
@@ -113,7 +113,7 @@
       '<header class="site-header" id="siteHeader">' +
         '<div class="container header__inner">' +
           '<a class="brand" href="#top" aria-label="' + esc(b.name) + ' — на главную">' +
-            '<span class="brand__logo" aria-hidden="true">' + esc(b.logoText || b.name.slice(0, 1)) + '</span>' +
+            '<img class="brand__logo" src="logo.png" alt="" width="46" height="46" loading="eager">' +
             '<span class="brand__text">' +
               '<span class="brand__name">' + esc(b.name) + '</span>' +
               '<span class="brand__tagline">' + esc(b.tagline || '') + '</span>' +
@@ -488,7 +488,7 @@
           '<div class="footer__grid">' +
             '<div>' +
               '<a class="brand" href="#top">' +
-                '<span class="brand__logo" aria-hidden="true">' + esc(b.logoText || '') + '</span>' +
+                '<img class="brand__logo" src="logo.png" alt="" width="46" height="46" loading="eager">' +
                 '<span class="brand__text"><span class="brand__name">' + esc(b.name) + '</span>' +
                 '<span class="brand__tagline">' + esc(b.tagline || '') + '</span></span>' +
               '</a>' +
