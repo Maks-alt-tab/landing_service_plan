@@ -4,9 +4,9 @@
   "type": "module",
   "version": "1.0.0",
   "scripts": {
-    "dev": "tsx watch server/index.ts",
+    "dev": "node --watch server/index.js",
     "build": "vite build",
-    "start": "tsx server/index.ts",
+    "start": "node server/index.js",
     "check": "tsx scripts/check.ts",
     "verify": "tsx scripts/verify.ts",
     "typecheck": "tsc --noEmit"
